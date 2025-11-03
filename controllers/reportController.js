@@ -31,7 +31,7 @@ export const createReport = async (req, res) => {
 export const getAllReports = async (req, res) => {
   try {
     // show only verified reports for public
-    const reports = await Report.find({ status: "verified" }).populate("user", "name");
+    const reports = await Report.find().populate("user", "name");
     res.json(reports);
   } catch (err) {
     res.status(500).json({ message: err.message });
