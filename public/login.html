@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - RoadWatch</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f7f7f7;
+      padding: 40px;
+    }
+    input {
+      display: block;
+      margin-bottom: 10px;
+      padding: 8px;
+      width: 250px;
+    }
+    button {
+      margin-right: 10px;
+      padding: 8px 15px;
+      cursor: pointer;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Login / Register</h2>
+  <input id="name" placeholder="Name (for register)" />
+  <input id="email" placeholder="Email" />
+  <input id="password" type="password" placeholder="Password" />
+  <button onclick="register()">Register</button>
+  <button onclick="login()">Login</button>
+
+  <script>
+    const API_BASE = "http://localhost:3000";
+
+    async function register() {
+      try {
+        const res = await fetch(`${API_BASE}/api/users/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("name").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+          })
+        });
+        const data = await res.json();
+        alert(data.message || "Registered successfully!");
+      } catch (err) {
+        alert("Error registering user");
+        console.error(err);
+      }
+    }
+
+    async function login() {
+      try {
+        const res = await fetch(`${API_BASE}/api/users/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+          })
+        });
+        const data = await res.json();
+
+        if (data.token) {
+          localStorage.setItem("token", data.token);
+          alert("Login successful!");
+          window.location = "report.html"; // redirect after login
+        } else {
+          alert(data.message || "Login failed");
+        }
+      } catch (err) {
+        alert("Error logging in");
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>

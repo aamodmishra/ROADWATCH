@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RoadWatch Reports</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f4f4f4;
+      color: #333;
+    }
+    h2 {
+      margin-bottom: 10px;
+    }
+    #reload {
+      background: #333;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    #reload:hover {
+      background: #555;
+    }
+    .report {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    .report img {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🚧 Verified Road Reports</h2>
+  <button id="reload">🔄 Reload Reports</button>
+  <div id="report-list">Loading reports...</div>
+
+  <script>
+    const API_BASE = "http://localhost:3000";
+
+    async function loadReports() {
+      try {
+        const res = await fetch(`${API_BASE}/api/reports`);
+        const reports = await res.json();
+        const list = document.getElementById("report-list");
+        list.innerHTML = "";
+
+        if (!Array.isArray(reports) || !reports.length) {
+          list.innerHTML = "<p>No reports found.</p>";
+          return;
+        }
+
+        reports.reverse().forEach((r) => {
+          const div = document.createElement("div");
+          div.className = "report";
+          div.innerHTML = `
+            <p>${r.description || "No description provided"}</p>
+            ${r.imageUrl ? `<img src="${r.imageUrl}" alt="Road image">` : ""}
+            <p><strong>Status:</strong> ${r.status || "Pending"}</p>
+          `;
+          list.appendChild(div);
+        });
+      } catch (err) {
+        console.error("Error loading reports:", err);
+        document.getElementById("report-list").innerHTML =
+          "<p style='color:red;'>⚠️ Failed to fetch reports. Make sure your backend is running.</p>";
+      }
+    }
+
+    // Manual reload button
+    document.getElementById("reload").addEventListener("click", loadReports);
+
+    // Auto reload every 30 seconds
+    setInterval(loadReports, 30000);
+
+    loadReports();
+  </script>
+</body>
+</html>
