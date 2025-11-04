@@ -1,8 +1,3 @@
-
-
-
-
-// this is the end the way 
 import { v2 as cloudinary } from "cloudinary";
 import dotenv from "dotenv";
 dotenv.config();
